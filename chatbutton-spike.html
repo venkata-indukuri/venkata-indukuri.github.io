@@ -91,24 +91,32 @@
 
 	// ── Agent availability check ────────────────────────────────────────────
 	function checkAgentAvailability() {
-		fetch('https://ott-nbcu--venkat.sandbox.my.salesforce-sites.com/services/apexrest/api/v1/help/agent-availability')
-			.then(function(response) { return response.json(); })
-			.then(function(data) {
-				var statusMsg = document.getElementById('chatStatusMsg');
-				var btn = document.getElementById('chatWithUsBtn');
-				if (data && data.success === true && data.response && data.response.agentAvailable === true) {
-					if (statusMsg) { statusMsg.textContent = 'Need help? Our agents are online and ready to assist you.'; }
-					if (btn) { btn.style.display = 'block'; }
-				} else {
-					if (statusMsg) { statusMsg.textContent = 'Sorry, our agents are currently offline. Please try again later.'; }
-				}
-			})
-			.catch(function(err) {
-				console.error('Error checking agent availability: ', err);
-				var statusMsg = document.getElementById('chatStatusMsg');
+	fetch('https://ott-nbcu--venkat.sandbox.my.salesforce-sites.com/services/apexrest/api/v1/help/agent-availability')
+		.then(function(response) {
+			if (!response.ok) {
+				throw new Error('HTTP ' + response.status);
+			}
+			return response.json();
+		})
+		.then(function(data) {
+			var statusMsg = document.getElementById('chatStatusMsg');
+			var btn = document.getElementById('chatWithUsBtn');
+			if (data && data.isAvailable === true) {
+				if (statusMsg) { statusMsg.textContent = 'Need help? Our agents are online and ready to assist you.'; }
+				if (btn) { btn.style.display = 'block'; }
+			} else {
 				if (statusMsg) { statusMsg.textContent = 'Sorry, our agents are currently offline. Please try again later.'; }
-			});
-	}
+				if (btn) { btn.style.display = 'none'; }
+			}
+		})
+		.catch(function(err) {
+			console.error('Error checking agent availability: ', err);
+			var statusMsg = document.getElementById('chatStatusMsg');
+			var btn = document.getElementById('chatWithUsBtn');
+			if (statusMsg) { statusMsg.textContent = 'Sorry, our agents are currently offline. Please try again later.'; }
+			if (btn) { btn.style.display = 'none'; }
+		});
+}
 
 	function loadBootstrap(territoryCode, languageCode) {
 		var script = document.createElement('script');
