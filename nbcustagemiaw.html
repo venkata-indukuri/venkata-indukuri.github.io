@@ -103,6 +103,37 @@
 				});
 			});
 
+			window.addEventListener('onEmbeddedMessageSent', function(event) {
+				try {
+					console.log('onEmbeddedMessageSent raw detail:', event.detail);
+
+					var entry = event.detail && event.detail.conversationEntry;
+					if (!entry || entry.entryType !== 'Message') return;
+
+					var payload = typeof entry.entryPayload === 'string'
+						? JSON.parse(entry.entryPayload)
+						: entry.entryPayload;
+
+					var staticContent = payload && payload.abstractMessage && payload.abstractMessage.staticContent;
+
+					if (staticContent && staticContent.formatType === 'Attachments' && Array.isArray(staticContent.attachments)) {
+						var senderRole = entry.sender && entry.sender.role;
+
+						staticContent.attachments.forEach(function(file) {
+							console.log('File uploaded in chat:', {
+								sender: senderRole,
+								fileName: file.name,
+								mimeType: file.mimeType,
+								fileId: file.id,
+								url: file.url
+							});
+						});
+					}
+				} catch (err) {
+					console.error('Failed to parse messaging attachment payload:', err);
+				}
+			});
+
 			embeddedservice_bootstrap.init(
 				'00DWG000006aIFt',
 				'Help_CRM_Messaging_Channel',
